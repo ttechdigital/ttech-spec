@@ -6,6 +6,9 @@
   "bin": {
     "ttechspec": "./bin/cli.mjs"
   },
+  "scripts": {
+    "test": "node --test"
+  },
   "files": [
     "bin",
     "src",

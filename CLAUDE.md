@@ -72,7 +72,11 @@ Método completo: `docs/METHOD.md`. Workflow (spec→gate + TDD-as-spec): `docs/
 ## Desenvolvimento
 
 - **Zero dependências.** Não adicionar libs sem necessidade forte (parte do apelo é `npx` instantâneo).
-- **Teste manual obrigatório ao mexer no engine:** prove que o gate (a) PASSA numa árvore limpa e
+- **Testes:** `npm test` (= `node --test`, zero-dep) roda `test/` — cada tipo de regra tem caso que PASSA
+  e caso que MORDE, mais transversais (supressão, waivers, extends) e smoke do CLI. Tipo de regra novo
+  → teste novo em `test/rules.test.mjs`. CI (`.github/workflows/ci.yml`) roda isso + smoke init→audit
+  em Node 18/20/22 em todo PR, push na main e tag.
+- **Teste manual ao mexer no engine:** além da suíte, prove que o gate (a) PASSA numa árvore limpa e
   (b) MORDE (exit≠0) num caso violado. Ex: `mkdir -p /tmp/t && cd /tmp/t && node <repo>/bin/cli.mjs init`
   então injete `try{}catch(e){}` num `.ts` e rode `audit` (deve falhar).
 - Mudou tipo de regra? Atualize este CLAUDE.md (seção Tipos de regra) + o README.

@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: testes (node:test, zero-dep)
+        run: node --test
+
+      - name: smoke init → audit (passa limpo, morde violado)
+        run: |
+          set -u
+          CLI="$GITHUB_WORKSPACE/bin/cli.mjs"
+          T="$(mktemp -d)"; cd "$T"
+          node "$CLI" init
+          mkdir -p src
+          echo 'try { x() } catch (e) { log(e) }' > src/ok.ts
+          node "$CLI" audit || { echo '::error::audit reprovou uma árvore limpa'; exit 1; }
+          echo 'try { x() } catch (e) {}' > src/bad.ts
+          if node "$CLI" audit; then echo '::error::audit NÃO mordeu o catch vazio'; exit 1; fi
+          echo 'gate passa limpo e morde violado ✓'
