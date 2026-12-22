@@ -1,0 +1,20 @@
+# gitleaks — config padrão da org ttechdigital (decisão do Baldotto, 22/12/2026)
+# Regras = padrão do gitleaks. Allowlist MÍNIMA, só falso positivo conhecido.
+# Segredo real nunca entra aqui: rotacione e tire do código.
+title = "ttechdigital"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "falsos positivos conhecidos (varredura 22/12/2026)"
+regexTarget = "match"
+paths = [
+  '''(^|/)\.next( \d+)?/''',      # artefato de build do Next (chaves de preview geradas por build)
+  '''(^|/)node_modules/''',
+]
+regexes = [
+  '''--(project|region|zone)=[a-z0-9-]+''',          # flags do gcloud em docs/scripts
+  '''\$\(\s*[A-Za-z_][A-Za-z0-9_.]*\s*\)''',          # variável de pipeline: $(Var)
+  '''\$\{\{?\s*[A-Za-z_][A-Za-z0-9_.]*\s*\}?\}''',    # ${VAR} / ${{ secrets.X }}
+]
